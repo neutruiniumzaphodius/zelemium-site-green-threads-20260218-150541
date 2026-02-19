@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data:;">
+  <title>Green Threads – Recycled Denim Jacket</title>
+  <style>
+    :root {
+      --primary: #2c7a7b;
+      --primary-light: #81e6d9;
+      --bg: #f7fafc;
+      --text: #2d3748;
+      --accent: #48bb78;
+      --white: #ffffff;
+      --shadow: rgba(0,0,0,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: auto;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .skip-link:focus {
+      position: static;
+      width: auto;
+      height: auto;
+      left: 0;
+      top: 0;
+      padding: .5rem 1rem;
+      background: var(--primary);
+      color: var(--white);
+      z-index: 1000;
+    }
+    header {
+      background: var(--primary);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .nav-toggle {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 1rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+    }
+    .nav-links a {
+      padding: .5rem;
+      border-radius: .25rem;
+    }
+    .nav-links a:focus {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--primary);
+        flex-direction: column;
+        display: none;
+      }
+      .nav-links.show {
+        display: flex;
+      }
+    }
+    main { padding: 2rem; max-width: 1200px; margin: auto; }
+    section { margin-bottom: 2rem; }
+    h1, h2, h3 { margin-bottom: .5rem; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .gallery img {
+      width: 100%;
+      height: auto;
+      border-radius: .5rem;
+      box-shadow: 0 2px 6px var(--shadow);
+    }
+    .details {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .details label {
+      font-weight: 600;
+    }
+    .details input[type="number"] {
+      width: 80px;
+      padding: .25rem;
+      border: 1px solid #cbd5e0;
+      border-radius: .25rem;
+    }
+    .details input[type="number"]:focus {
+      outline: 2px solid var(--primary-light);
+    }
+    .cta {
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      padding: .75rem 1.5rem;
+      font-size: 1rem;
+      border-radius: .25rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .cta:hover, .cta:focus {
+      background: #38a169;
+      outline: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: var(--primary);
+      color: var(--white);
+      padding: .75rem 1rem;
+      border-radius: .25rem;
+      box-shadow: 0 2px 8px var(--shadow);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .3s, transform .3s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    footer {
+      background: var(--primary);
+      color: var(--white);
+      text-align: center;
+      padding: 1rem;
+    }
+    .social-links a {
+      margin: 0 .5rem;
+      font-size: 1.25rem;
+      color: var(--white);
+    }
+    .social-links a:focus {
+      outline: 2px solid var(--primary-light);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <div class="logo"><a href="index.html" style="color:inherit; text-decoration:none;">Green Threads</a></div>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+      <i data-lucide="menu"></i>
+    </button>
+    <nav id="navMenu" class="nav-links" aria-label="Primary navigation">
+      <a href="index.html">Home</a>
+      <a href="about-us.html">About</a>
+      <a href="shop.html">Shop</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact-us.html">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="product-title">
+      <h1 id="product-title">Recycled Denim Jacket</h1>
+      <div class="gallery" role="region" aria-label="Product images">
+        <img src="https://picsum.photos/600/400?random=66" alt="Recycled Denim Jacket – front view" loading="lazy">
+        <img src="https://picsum.photos/600/400?random=67" alt="Recycled Denim Jacket – side view" loading="lazy">
+        <img src="https://picsum.photos/600/400?random=68" alt="Recycled Denim Jacket – close‑up detail" loading="lazy">
+      </div>
+      <div class="details">
+        <p><strong>Price:</strong> $79.99</p>
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="1" value="1" aria-required="true">
+        <button class="cta" id="addToCartBtn" aria-label="Add to Cart">Add to Cart</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="product-description">
+      <h2 id="product-description">Product Details</h2>
+      <p>Our Recycled Denim Jacket is crafted from 100% post‑consumer denim, offering a sustainable and stylish outerwear option. Soft, durable, and perfect for any season.</p>
+    </section>
+
+    <section aria-labelledby="social-share">
+      <h2 id="social-share">Share This Product</h2>
+      <div class="social-links" role="navigation" aria-label="Social media sharing">
+        <a href="#" aria-label="Share on Facebook"><i data-lucide="facebook"></i></a>
+        <a href="#" aria-label="Share on Twitter"><i data-lucide="twitter"></i></a>
+        <a href="#" aria-label="Share on Instagram"><i data-lucide="instagram"></i></a>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <p>&copy; 2024 Green Threads. All rights reserved.</p>
+    <div class="social-links" role="navigation" aria-label="Footer social links">
+      <a href="#" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+      <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+      <a href="#" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const navToggle = document.querySelector('.nav-toggle');
+    const navMenu = document.getElementById('navMenu');
+    const toast = document.getElementById('toast');
+    const addToCartBtn = document.getElementById('addToCartBtn');
+    const quantityInput = document.getElementById('quantity');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    navToggle.addEventListener('click', () => {
+      const expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+      navToggle.setAttribute('aria-expanded', !expanded);
+      navMenu.classList.toggle('show');
+      if (!expanded) {
+        navMenu.querySelector('a').focus();
+      }
+    });
+
+    navToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navToggle.click();
+      }
+    });
+
+    addToCartBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const qty = parseInt(quantityInput.value, 10);
+      if (isNaN(qty) || qty < 1) {
+        showToast('Please enter a valid quantity.');
+      } else {
+        showToast(`Added ${qty} item${qty > 1 ? 's' : ''} to cart.`);
+      }
+    });
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!navMenu.contains(e.target) && !navToggle.contains(e.target) && navMenu.classList.contains('show')) {
+        navMenu.classList.remove('show');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+</body>
+</html>

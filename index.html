@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Threads – Sustainable Fashion</title>
+  <meta name="description" content="Green Threads offers eco‑friendly apparel crafted from organic cotton, recycled polyester, and other sustainable materials.">
+  <meta name="keywords" content="sustainable fashion, eco‑friendly clothing, organic cotton, recycled polyester, green threads">
+  <meta name="author" content="Your Company Name Here">
+  <link rel="canonical" href="https://www.yourdomain.com/">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.259.0/lucide.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #2E7D32;
+      --color-primary-dark: #1B5E20;
+      --color-bg: #F5F5F5;
+      --color-text: #212121;
+      --color-muted: #757575;
+      --radius: .5rem;
+      --transition: .3s ease;
+      --font-primary: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-primary);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+    }
+    a { color: var(--color-primary); text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    a:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #fff;
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 4px rgba(0,0,0,.05);
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--color-primary);
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+    }
+    .nav-links a {
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .nav-links a:hover,
+    .nav-links a:focus {
+      color: var(--color-primary);
+    }
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-text);
+    }
+    .hamburger:focus { outline: 2px solid var(--color-primary); }
+    @media (max-width: 768px) {
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height var(--transition);
+      }
+      .nav-links.open {
+        max-height: 300px;
+      }
+      .hamburger {
+        display: block;
+      }
+    }
+    main { padding: 2rem 0; }
+    h1, h2, h3, h4, h5, h6 {
+      margin: 0 0 .5rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    h1 { font-size: 2.5rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.75rem; }
+    .hero {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      padding: 4rem 0;
+      text-align: center;
+      border-radius: var(--radius);
+    }
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: .5rem;
+      color: var(--color-primary-dark);
+    }
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--color-muted);
+      max-width: 45rem;
+      margin: 0 auto;
+    }
+    .section {
+      margin-top: 4rem;
+    }
+    .section h2 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: var(--color-primary);
+    }
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,.1);
+      transition: transform var(--transition);
+    }
+    .card:hover, .card:focus-within { transform: translateY(-4px); }
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .card-content {
+      padding: 1rem;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--color-primary);
+      color: #fff;
+      padding: .75rem 1.5rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      text-align: center;
+      transition: background var(--transition);
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: var(--color-primary-dark);
+    }
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.85);
+      color: #fff;
+      padding: .75rem 1.5rem;
+      border-radius: var(--radius);
+      opacity: 0;
+      transition: opacity .3s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    footer {
+      background: #212121;
+      color: #fff;
+      padding: 2rem 0;
+      text-align: center;
+    }
+    footer a {
+      color: #fff;
+    }
+    footer a:hover, footer a:focus {
+      text-decoration: underline;
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero p { font-size: 1rem; }
+    }
+  </style>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navLinks = document.querySelector('.nav-links');
+      const hamburger = document.querySelector('.hamburger');
+      const toast = document.getElementById('toast');
+
+      const toggleMenu = () => {
+        const isOpen = navLinks.classList.toggle('open');
+        hamburger.setAttribute('aria-expanded', isOpen);
+      };
+
+      hamburger.addEventListener('click', toggleMenu);
+      hamburger.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') toggleMenu();
+      });
+
+      window.showToast = (msg) => {
+        toast.textContent = msg;
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+      };
+    });
+  </script>
+</head>
+<body>
+  <a href="#main" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Skip to main content</a>
+  <header>
+    <div class="container flex">
+      <a href="index.html" class="logo">Green Threads</a>
+      <button class="hamburger" aria-label="Toggle navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+      <nav id="primary-navigation" class="nav-links" aria-label="Primary navigation">
+        <ul class="nav-links" style="list-style:none;margin:0;padding:0;display:flex;gap:1.5rem;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact-us.html">Contact</a></li>
+          <li><a href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <h1>Eco‑Friendly Fashion for a Better Tomorrow</h1>
+        <p>Discover sustainable apparel crafted from organic cotton, recycled polyester, and other responsibly sourced materials.</p>
+        <a href="shop.html" class="btn-primary">Explore Our Collection</a>
+      </div>
+    </section>
+
+    <section class="section" id="featured">
+      <div class="container">
+        <h2>Featured Products</h2>
+        <div class="grid grid-3">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=1" alt="Organic cotton t‑shirt, front view" loading="lazy">
+            <div class="card-content">
+              <h3>Organic Cotton T‑Shirt</h3>
+              <p>$29.99</p>
+              <button class="btn-primary" onclick="showToast('Added Organic Cotton T‑Shirt to cart')">Add to Cart</button>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=2" alt="Recycled polyester jacket, front view" loading="lazy">
+            <div class="card-content">
+              <h3>Recycled Polyester Jacket</h3>
+              <p>$79.99</p>
+              <button class="btn-primary" onclick="showToast('Added Recycled Polyester Jacket to cart')">Add to Cart</button>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=3" alt="Hemp tote bag, side view" loading="lazy">
+            <div class="card-content">
+              <h3>Hemp Tote Bag</h3>
+              <p>$24.99</p>
+              <button class="btn-primary" onclick="showToast('Added Hemp Tote Bag to cart')">Add to Cart</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sustainability">
+      <div class="container">
+        <h2>Our Commitment to Sustainability</h2>
+        <p>At Green Threads, we prioritize the planet. From sourcing organic fibers to utilizing low‑impact dyes, every step reduces our ecological footprint.</p>
+        <a href="about-us.html#sustainability" class="btn-primary">Learn More</a>
+      </div>
+    </section>
+
+    <section class="section" id="testimonials">
+      <div class="container">
+        <h2>What Our Customers Say</h2>
+        <blockquote style="font-style:italic; border-left:4px solid var(--color-primary); padding-left:1rem;">
+          “I love that I can look stylish while supporting ethical production.”
+          <footer style="margin-top:.5rem;">— Alex M., Seattle</footer>
+        </blockquote>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Green Threads. All rights reserved.</p>
+      <nav aria-label="Social media">
+        <ul style="list-style:none;display:flex;gap:1rem;justify-content:center;margin:1rem 0 0;padding:0;">
+          <li><a href="#" aria-label="Visit our Facebook page"><i data-lucide="facebook" aria-hidden="true"></i></a></li>
+          <li><a href="#" aria-label="Visit our Instagram profile"><i data-lucide="instagram" aria-hidden="true"></i></a></li>
+          <li><a href="#" aria-label="Visit our Twitter feed"><i data-lucide="twitter" aria-hidden="true"></i></a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

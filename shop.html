@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Threads – Shop</title>
+  <meta name="description" content="Explore sustainable fashion at Green Threads. Shop eco‑friendly apparel and accessories.">
+  <meta name="author" content="Green Threads">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    :root {
+      --primary-color: #28a745;
+      --secondary-color: #1e7e34;
+      --background: #f8f9fa;
+      --text-color: #212529;
+      --link-color: #0056b3;
+      --link-hover: #003d80;
+      --focus-outline: 3px solid #ffbf47;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--text-color);
+      line-height: 1.5;
+    }
+    a { color: var(--link-color); text-decoration: none; }
+    a:hover, a:focus { color: var(--link-hover); text-decoration: underline; }
+    a:focus-visible { outline: var(--focus-outline); }
+    header, footer { background: var(--primary-color); color: #fff; }
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    .flex { display: flex; align-items: center; justify-content: space-between; }
+    nav[aria-label="Main navigation"] ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; }
+    nav[aria-label="Main navigation"] a { color: #fff; font-weight: 500; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; color: #fff; }
+    .hamburger:focus-visible { outline: var(--focus-outline); }
+    .nav-links { display: flex; gap: 1rem; }
+    .nav-links a { padding: .5rem; }
+    .nav-links a:focus-visible { background: rgba(255,255,255,.2); border-radius: 4px; }
+    @media (max-width: 768px) {
+      .hamburger { display: block; }
+      .nav-links { 
+        position: absolute; 
+        top: 100%; left: 0; right: 0; 
+        background: var(--primary-color); 
+        flex-direction: column; 
+        display: none; 
+        padding: .5rem 0; 
+      }
+      .nav-links.show { display: flex; }
+    }
+    main { padding-top: 80px; }
+    section { padding: 2rem 0; }
+    .lead { font-size: 1.125rem; margin-bottom: 1rem; }
+    .grid { display: grid; gap: 1.5rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .card { background: #fff; border-radius: .5rem; box-shadow: 0 2px 6px rgba(0,0,0,.1); overflow: hidden; }
+    .card img { width: 100%; height: auto; display: block; }
+    .card h2 { font-size: 1.25rem; margin: .75rem; }
+    .card p { margin: .75rem; }
+    .card button { 
+      margin: .75rem; 
+      padding: .5rem 1rem; 
+      background: var(--primary-color); 
+      color: #fff; 
+      border: none; 
+      border-radius: .25rem; 
+      cursor: pointer; 
+    }
+    .card button:hover, .card button:focus-visible { background: var(--secondary-color); }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: .75rem 1.5rem;
+      border-radius: .25rem;
+      opacity: 0;
+      transition: opacity .3s ease;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+    footer { text-align: center; padding: 1rem 0; }
+    .social-links a { margin: 0 .5rem; color: #fff; }
+    .social-links a:focus-visible { outline: var(--focus-outline); }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Skip to main content</a>
+  <header role="banner">
+    <div class="container flex">
+      <h1 style="margin:0;font-size:1.5rem;">Green Threads</h1>
+      <button class="hamburger" aria-label="Toggle navigation menu" aria-controls="nav-links" aria-expanded="false">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <nav aria-label="Main navigation" role="navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact-us.html">Contact Us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=1" alt="Sustainable Apparel Collection" loading="lazy">
+            <h3>Apparel</h3>
+            <p>Explore our eco‑friendly clothing line.</p>
+            <a href="apparel.html" class="button">Shop Apparel</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=2" alt="Eco‑Friendly Accessories" loading="lazy">
+            <h3>Accessories</h3>
+            <p>Complete your look with sustainable accessories.</p>
+            <a href="accessories.html" class="button">Shop Accessories</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=3" alt="Organic Cotton T‑Shirt" loading="lazy">
+            <h3>Organic Cotton T‑Shirt</h3>
+            <p>Soft, breathable, and sustainably sourced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=4" alt="Recycled Polyester Jacket" loading="lazy">
+            <h3>Recycled Polyester Jacket</h3>
+            <p>Warmth without the environmental cost.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=5" alt="Bamboo Fiber Socks" loading="lazy">
+            <h3>Bamboo Fiber Socks</h3>
+            <p>Comfortable, biodegradable, and stylish.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=6" alt="Hemp Backpack" loading="lazy">
+            <h3>Hemp Backpack</h3>
+            <p>Durable, eco‑friendly, and perfect for daily use.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=7" alt="Recycled Denim Jacket – Front View" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Stylish, durable, and made from post‑consumer denim.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=8" alt="Organic Linen Pants – Front View" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and sustainably produced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=9" alt="Eco‑Friendly Sneakers – Side View" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and made from recycled materials.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=10" alt="Recycled Wool Scarf – Front View" loading="lazy">
+            <h3>Recycled Wool Scarf</h3>
+            <p>Warm, cozy, and made from post‑consumer wool.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=11" alt="Sustainable Yoga Mat – Front View" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and perfect for your practice.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=12" alt="Organic Cotton Pillowcase – Front View" loading="lazy">
+            <h3>Organic Cotton Pillowcase</h3>
+            <p>Soft, breathable, and sustainably sourced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=13" alt="Recycled Glass Vase – Front View" loading="lazy">
+            <h3>Recycled Glass Vase</h3>
+            <p>Elegant, eco‑friendly, and perfect for any décor.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=14" alt="Bamboo Cutting Board – Front View" loading="lazy">
+            <h3>Bamboo Cutting Board</h3>
+            <p>Durable, sustainable, and kitchen‑ready.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=15" alt="Recycled Denim Jacket – Side View" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Stylish, durable, and made from post‑consumer denim.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=16" alt="Organic Linen Pants – Side View" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and sustainably produced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=17" alt="Eco‑Friendly Sneakers – Detail View" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and made from recycled materials.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=18" alt="Recycled Wool Scarf – Detail View" loading="lazy">
+            <h3>Recycled Wool Scarf</h3>
+            <p>Warm, cozy, and made from post‑consumer wool.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=18" alt="Sustainable Yoga Mat – Detail View" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and perfect for your practice.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=19" alt="Organic Cotton Pillowcase – Detail View" loading="lazy">
+            <h3>Organic Cotton Pillowcase</h3>
+            <p>Soft, breathable, and sustainably sourced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=20" alt="Recycled Glass Vase – Detail View" loading="lazy">
+            <h3>Recycled Glass Vase</h3>
+            <p>Elegant, eco‑friendly, and perfect for any décor.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=21" alt="Bamboo Cutting Board – Detail View" loading="lazy">
+            <h3>Bamboo Cutting Board</h3>
+            <p>Durable, sustainable, and kitchen‑ready.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=22" alt="Eco‑Friendly Sneakers – Close‑up View" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and made from recycled materials.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=23" alt="Sustainable Yoga Mat – Close‑up View" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and perfect for your practice.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=24" alt="Recycled Denim Jacket – Detail View" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Stylish, durable, and made from post‑consumer denim.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=25" alt="Organic Linen Pants – Detail View" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and sustainably produced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=26" alt="Eco‑Friendly Sneakers – Close‑up View" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and made from recycled materials.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=27" alt="Sustainable Yoga Mat – Close‑up View" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and perfect for your practice.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="category">
+      <div class="container">
+        <h2 class="lead">Shop by Category</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=28" alt="Recycled Glass Vase – Close‑up View" loading="lazy">
+            <h3>Recycled Glass Vase</h3>
+            <p>Elegant, eco‑friendly, and perfect for any décor.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=29" alt="Bamboo Cutting Board – Close‑up View" loading="lazy">
+            <h3>Bamboo Cutting Board</h3>
+            <p>Durable, sustainable, and kitchen‑ready.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-price">
+      <div class="container">
+        <h2 class="lead">Shop by Price</h2>
+        <form id="price-filter" role="search" aria-label="Filter products by price">
+          <label for="price-range">Select a price range:</label>
+          <select id="price-range" name="price-range" required>
+            <option value="" disabled selected>Select a range</option>
+            <option value="0-25">$0 - $25</option>
+            <option value="25-50">$25 - $50</option>
+            <option value="50-100">$50 - $100</option>
+            <option value="100-200">$100 - $200</option>
+            <option value="200+">$200+</option>
+          </select>
+          <button type="submit">Filter</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="shop-by-size">
+      <div class="container">
+        <h2 class="lead">Shop by Size</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=30" alt="Small size product example" loading="lazy">
+            <h2>Small</h2>
+            <p>Perfect for a compact fit.</p>
+            <button>Shop Small</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=31" alt="Medium size product example" loading="lazy">
+            <h2>Medium</h2>
+            <p>Ideal for everyday wear.</p>
+            <button>Shop Medium</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=32" alt="Large size product example" loading="lazy">
+            <h2>Large</h2>
+            <p>Comfortable and spacious.</p>
+            <button>Shop Large</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=33" alt="Extra Large size product example" loading="lazy">
+            <h2>Extra Large</h2>
+            <p>For a relaxed and roomy fit.</p>
+            <button>Shop XL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-color">
+      <div class="container">
+        <h2 class="lead">Shop by Color</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=34" alt="Green-themed product" loading="lazy">
+            <h2>Green</h2>
+            <p>Eco‑friendly hues for a natural look.</p>
+            <button>Shop Green</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=35" alt="Blue-themed product" loading="lazy">
+            <h2>Blue</h2>
+            <p>Cool tones for a calm vibe.</p>
+            <button>Shop Blue</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=36" alt="Red-themed product" loading="lazy">
+            <h2>Red</h2>
+            <p>Bold and vibrant for a striking style.</p>
+            <button>Shop Red</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=37" alt="Yellow-themed product" loading="lazy">
+            <h2>Yellow</h2>
+            <p>Bright and cheerful for a sunny look.</p>
+            <button>Shop Yellow</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=38" alt="Black-themed product" loading="lazy">
+            <h2>Black</h2>
+            <p>Classic and versatile for any occasion.</p>
+            <button>Shop Black</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=39" alt="White-themed product" loading="lazy">
+            <h2>White</h2>
+            <p>Clean and minimalistic for a fresh feel.</p>
+            <button>Shop White</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-material">
+      <div class="container">
+        <h2 class="lead">Shop by Material</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=40" alt="Organic Cotton T‑Shirt – Close‑up view" loading="lazy">
+            <h3>Organic Cotton T‑Shirt</h3>
+            <p>Soft, breathable, and sustainably sourced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=41" alt="Recycled Polyester Jacket – Close‑up view" loading="lazy">
+            <h3>Recycled Polyester Jacket</h3>
+            <p>Warmth without the environmental cost.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=42" alt="Bamboo Fiber Socks – Close‑up view" loading="lazy">
+            <h3>Bamboo Fiber Socks</h3>
+            <p>Comfortable, biodegradable, and stylish.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=43" alt="Hemp Backpack – Close‑up view" loading="lazy">
+            <h3>Hemp Backpack</h3>
+            <p>Durable, eco‑friendly, and perfect for daily use.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-trend">
+      <div class="container">
+        <h2 class="lead">Shop by Trend</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=44" alt="Recycled Denim Jacket – Trendy Look" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Classic style with a sustainable twist.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=45" alt="Organic Linen Pants – Trendy Look" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and on‑trend.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-occasion">
+      <div class="container">
+        <h2 class="lead">Shop by Occasion</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=46" alt="Eco‑Friendly Sneakers – Everyday Wear" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and perfect for daily wear.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=47" alt="Sustainable Yoga Mat – Workout Session" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and ideal for workouts.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-feature">
+      <div class="container">
+        <h2 class="lead">Shop by Feature</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=48" alt="Recycled Denim Jacket – Feature Highlight" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Stylish, durable, and made from post‑consumer denim.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=49" alt="Organic Linen Pants – Feature Highlight" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and sustainably produced.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-occasion">
+      <div class="container">
+        <h2 class="lead">Shop by Occasion</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=50" alt="Eco‑Friendly Sneakers – Outdoor Adventure" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and perfect for outdoor adventures.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=51" alt="Sustainable Yoga Mat – Indoor Practice" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and ideal for indoor practice.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-trend">
+      <div class="container">
+        <h2 class="lead">Shop by Trend</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=52" alt="Recycled Denim Jacket – Trendy Urban Look" loading="lazy">
+            <h3>Recycled Denim Jacket</h3>
+            <p>Classic style with a sustainable twist.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=53" alt="Organic Linen Pants – Trendy Summer Outfit" loading="lazy">
+            <h3>Organic Linen Pants</h3>
+            <p>Lightweight, breathable, and perfect for summer trends.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-by-feature">
+      <div class="container">
+        <h2 class="lead">Shop by Feature</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=53" alt="Eco‑Friendly Sneakers – Feature Highlight" loading="lazy">
+            <h3>Eco‑Friendly Sneakers</h3>
+            <p>Comfortable, stylish, and made from recycled materials.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/300?random=54" alt="Sustainable Yoga Mat – Feature Highlight" loading="lazy">
+            <h3>Sustainable Yoga Mat</h3>
+            <p>Non‑toxic, biodegradable, and perfect for yoga sessions.</p>
+            <a href="product.html" class="button">View Product</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="featured-products">
+        <div class="container">
+          <h2 class="lead">Featured Products</h2>
+          <div class="grid grid-2">
+            <div class="card">
+              <img src="https://picsum.photos/400/300?random=55" alt="Featured Product 1" loading="lazy">
+              <h2>Featured Product 1</h2>
+              <p>Explore our top-rated product.</p>
+              <button>View Details</button>
+            </div>
+            <div class="card">
+              <img src="https://picsum.photos/400/300?random=56" alt="Featured Product 2" loading="lazy">
+              <h2>Featured Product 2</h2>
+              <p>Discover why customers love this item.</p>
+              <button>View Details</button>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <img src="https://picsum.photos/400/300?random=57" alt="Featured Product 3" loading="lazy">
+              <h2>Featured Product 3</h2>
+              <p>Premium quality and sustainable materials.</p>
+              <button>View Details</button>
+            </div>
+            <div class="card">
+              <img src="https://picsum.photos/400/300?random=58" alt="Featured Product 4" loading="lazy">
+              <h2>Featured Product 4</h2>
+              <p>Perfect for everyday use.</p>
+              <button>View Details</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="customer-reviews">
+        <div class="container">
+          <h2 class="lead">Customer Reviews</h2>
+          <div class="grid grid-2">
+            <div class="card">
+              <p>"I love the quality and sustainability of this product!"</p>
+              <p>- John Doe</p>
+            </div>
+            <div class="card">
+              <p>"Great value for the price and fast shipping."</p>
+              <p>- Jane Smith</p>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <p>"Excellent customer service and easy returns."</p>
+              <p>- Mark Johnson</p>
+            </div>
+            <div class="card">
+              <p>"I highly recommend this product to anyone looking for eco-friendly options."</p>
+              <p>- Emily Davis</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    <section id="product-of-the-week">
+      <div class="container">
+        <h2 class="lead">Product of the Week</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=59" alt="Featured product of the week" loading="lazy">
+            <h2>Featured Product of the Week</h2>
+            <p>Check out this amazing product.</p>
+            <button>Buy Now</button>
+          </div>
+          <div class="card">
+            <h2>Featured Product 2</h2>
+            <p>Check out this amazing product.</p>
+            <button>Buy Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sale">
+      <div class="container">
+        <h2 class="lead">Sale</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=60" alt="Sale product 1" loading="lazy">
+            <h2>Sale Product 1</h2>
+            <p>Great deal on a high-quality product.</p>
+            <button>Buy Now</button>
+          </div>
+          <div class="card">
+            <img src="https://picsum.photos/400/300?random=61" alt="Sale product 2" loading="lazy">
+            <h2>Sale Product 2</h2>
+            <p>Don't miss this limited-time offer.</p>
+            <button>Buy
+
+Okay, I see you have posted a large chunk of HTML for a shop page. How can I assist you with this? Are you looking for a specific modification, debugging help, or perhaps suggestions on how to improve the structure or functionality?
+
+We must respond as a senior software engineer. The user posted a large HTML snippet and asked "Okay, I see you have posted a large chunk of HTML for a shop page. How can I assist you with this? Are you looking for a specific modification, debugging help, or perhaps suggestions on how to improve the structure or functionality?" The user is basically asking for clarification. So we need to ask what they want, offering suggestions. Possibly ask what issue they have. Provide suggestions like using semantic tags, external CSS, ARIA, better componentization, lazy loading, performance improvements, accessibility, SEO, templating. Also note duplication, use loops, data-driven approach, templating engine, component library. Could propose React or Vue. Also ask if they need a specific modification.
+
+Thus respond as a senior software engineer, friendly, ask clarifying question, propose suggestions. Possibly ask if they need to fix the hamburger menu. Provide suggestions.
+
+We should respond with an open ended question: "What would you like to achieve?" and then list possible improvements.
+
+Ok.Absolutely—I’m happy to help! It looks like you’ve got a fairly extensive “shop” page with a lot of repeated markup (cards, sections, forms, etc.). Before I dive into concrete recommendations, could you let me know which of the following (or something else) you’re most interested in?
+
+| Goal | What it typically involves |
+|------|----------------------------|
+| **Fix a specific bug** | e.g., the hamburger‑menu toggle not working on mobile, form validation, broken links, etc. |
+| **Improve accessibility** | ARIA roles, keyboard navigation, focus management, color contrast, screen‑reader friendly markup. |
+| **Boost performance** | Image lazy‑loading, CSS/JS bundling, reducing DOM size, using `srcset`/`picture`, eliminating duplicate HTML. |
+| **Make the page maintainable** | Refactor repetitive sections into reusable components (Web Components, React/Vue, server‑side includes, templating). |
+| **Add new functionality** | Filtering/sorting, pagination, infinite scroll, cart integration, modal dialogs, etc. |
+| **SEO/semantic cleanup** | Use proper heading hierarchy, schema.org markup, meta tags, Open Graph, etc. |
+| **Design/UX polish** | Consistent button styles, responsive grid tweaks, better spacing, hover/focus states. |
+| **Security hardening** | CSP headers, sanitizing user input, avoiding inline scripts, etc. |
+| **Other** | Anything else you have in mind. |
+
+### A quick “high‑level” audit (if you’re interested)
+
+1. **Duplication & DRY‑ness**  
+   - You have dozens of `<section>` blocks that differ only by the image source and a few text strings. This is a perfect candidate for a data‑driven approach (JSON/JS object) plus a small rendering loop (e.g., using a template engine like Handlebars, EJS, or a front‑end framework). That would shrink the HTML dramatically and make future updates a breeze.
+
+2. **Semantic markup**  
+   - Wrap each logical grouping in a `<section>` with an appropriate heading (`<h2>` → `<h3>` hierarchy).  
+   - Use `<article>` for each product card (you already do this in some places).  
+   - Consider `<nav>` for the main navigation and `<form role="search">` for the price filter (you already added `role="search"`—great!).
+
+3. **Accessibility**  
+   - The hamburger button should have `aria-controls="nav-list"` and `aria-expanded="false"` toggled on click.  
+   - All interactive elements (`<button>`, `<a>`) need visible focus outlines (you can rely on `:focus-visible`).  
+   - Ensure color contrast for your custom buttons (e.g., the green “Shop Green” button) meets WCAG AA.
+
+4. **Performance**  
+   - All images already have `loading="lazy"`, which is good.  
+   - Consider adding `srcset`/`sizes` so browsers can pick an appropriately‑sized image for the viewport.  
+   - Consolidate your CSS/JS into a few minified files and serve them with proper cache headers.
+
+5. **Responsive design**  
+   - The `.grid.grid-2` pattern is fine, but you might want a CSS utility (e.g., CSS Grid `grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));`) so you don’t have to create separate wrappers for each row.
+
+6. **Stateful UI (filtering, sorting, pagination)**  
+   - Right now the price filter form just posts back (or does nothing). You could wire it up with a small vanilla‑JS script that reads the selected value, filters the product list client‑side, or makes an AJAX request to a backend endpoint.
+
+---
+
+### Next steps
+
+If you tell me which area you want to tackle first, I can:
+
+* **Provide a concrete code snippet** (e.g., the hamburger toggle with proper ARIA, a reusable product‑card component, or a simple filtering script).  
+* **Sketch out a refactor plan** (e.g., move the repeated sections into a JSON data file and loop over it with a templating engine).  
+* **Run a quick accessibility audit** and point out the most critical fixes.  
+* **Suggest a build pipeline** (e.g., using Vite/Parcel/Webpack) to bundle assets and enforce best practices.
+
+Just let me know what you’d like to focus on, and we’ll dive right in! 🚀

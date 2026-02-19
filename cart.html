@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Threads - Shopping Cart</title>
+  <meta name="description" content="View and manage items in your Green Threads shopping cart.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+  <style>
+    :root {
+      --primary-color: #2c7a7b;
+      --secondary-color: #f7fafc;
+      --accent-color: #38a169;
+      --text-color: #2d3748;
+      --bg-color: #edf2f7;
+      --border-radius: .5rem;
+      --transition: .2s ease-in-out;
+      --focus-outline: 2px solid #4c51bf;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+    }
+    a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+    a:hover, a:focus {
+      text-decoration: underline;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: auto;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .skip-link:focus {
+      position: static;
+      width: auto;
+      height: auto;
+      left: 0;
+      top: 0;
+      padding: .5rem 1rem;
+      background: var(--primary-color);
+      color: #fff;
+      z-index: 1000;
+    }
+    header {
+      background: var(--primary-color);
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+    header .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: .5rem;
+    }
+    .nav a {
+      font-weight: 500;
+    }
+    .nav a:focus-visible {
+      outline: var(--focus-outline);
+    }
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    #hero {
+      background: var(--primary-color);
+      color: #fff;
+      padding: 2rem 1rem;
+      text-align: center;
+      border-radius: var(--border-radius);
+      margin-top: 1rem;
+    }
+    #hero h1 {
+      margin: 0 0 .5rem;
+      font-size: 2rem;
+    }
+    #hero p {
+      margin: .5rem 0 1rem;
+    }
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .cart-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #fff;
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    }
+    .cart-item img {
+      max-width: 80px;
+      border-radius: var(--border-radius);
+      margin-right: 1rem;
+    }
+    .item-details {
+      flex: 1 1 200px;
+    }
+    .item-details h2 {
+      margin: 0 0 .25rem;
+      font-size: 1.125rem;
+      color: var(--primary-color);
+    }
+    .item-details p {
+      margin: .25rem 0;
+    }
+    .item-quantity {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .item-quantity input {
+      width: 60px;
+      padding: .25rem;
+      border: 1px solid #cbd5e0;
+      border-radius: var(--border-radius);
+      text-align: center;
+    }
+    .item-quantity input:focus-visible {
+      outline: var(--focus-outline);
+    }
+    .item-actions button {
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      padding: .5rem 1rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .item-actions button:hover,
+    .item-actions button:focus-visible {
+      background: #2f855a;
+      outline: var(--focus-outline);
+    }
+    .empty-cart {
+      text-align: center;
+      padding: 2rem;
+      background: #fff;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    }
+    .empty-cart h2 {
+      margin: 0 0 .5rem;
+      color: var(--primary-color);
+    }
+    .empty-cart p {
+      margin: .5rem 0 0;
+    }
+    footer {
+      background: var(--primary-color);
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+    footer a {
+      color: #fff;
+      text-decoration: underline;
+    }
+    footer a:focus-visible {
+      outline: var(--focus-outline);
+    }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: .75rem 1.5rem;
+      border-radius: var(--border-radius);
+      opacity: 0;
+      transition: opacity .3s var(--transition);
+      z-index: 1000;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    @media (max-width: 768px) {
+      .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .item-actions {
+        width: 100%;
+        margin-top: .5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo">Green Threads</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about-us.html">About Us</a>
+        <a href="contact-us.html">Contact</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="hero">
+    <h1>Shopping Cart</h1>
+    <p>Review your selections before checkout.</p>
+  </section>
+
+  <main id="main" class="container">
+    <section id="cart">
+      <div id="cartItems" class="cart-items" aria-live="polite"></div>
+      <div id="emptyCartMessage" class="empty-cart" hidden>
+        <h2>Your cart is empty</h2>
+        <p>Browse our <a href="shop.html">shop</a> to add items.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span id="year"></span> Green Threads. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" title="Notification"></div>
+
+  <script type="module">
+    const cartItemsContainer = document.getElementById('cartItems');
+    const emptyCartMessage = document.getElementById('emptyCartMessage');
+    const toast = document.getElementById('toast');
+    const yearSpan = document.getElementById('year');
+
+    const sampleCart = [
+      {
+        id: 1,
+        name: 'Eco T‑Shirt',
+        price: 19.99,
+        img: 'https://picsum.photos/seed/ecotshirt/200/200',
+        quantity: 2
+      },
+      {
+        id: 2,
+        name: 'Recycled Denim Jacket',
+        price: 89.99,
+        img: 'https://picsum.photos/seed/denimjacket/200/200',
+        quantity: 1
+      }
+    ];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function formatPrice(value) {
+      return `$${value.toFixed(2)}`;
+    }
+
+    function renderCart() {
+      cartItemsContainer.innerHTML = '';
+      if (sampleCart.length === 0) {
+        emptyCartMessage.hidden = false;
+        return;
+      }
+      emptyCartMessage.hidden = true;
+      sampleCart.forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        itemDiv.dataset.id = item.id;
+
+        const img = document.createElement('img');
+        img.src = item.img;
+        img.alt = `${item.name} thumbnail`;
+        img.loading = 'lazy';
+        itemDiv.appendChild(img);
+
+        const details = document.createElement('div');
+        details.className = 'item-details';
+        const title = document.createElement('h2');
+        title.textContent = item.name;
+        details.appendChild(title);
+        const price = document.createElement('p');
+        price.textContent = `Price: ${formatPrice(item.price)}`;
+        details.appendChild(price);
+        const subtotal = document.createElement('p');
+        subtotal.textContent = `Subtotal: ${formatPrice(item.price * item.quantity)}`;
+        details.appendChild(subtotal);
+        itemDiv.appendChild(details);
+
+        const quantityWrapper = document.createElement('div');
+        quantityWrapper.className = 'item-quantity';
+        const qtyLabel = document.createElement('label');
+        qtyLabel.htmlFor = `qty-${item.id}`;
+        qtyLabel.textContent = 'Qty:';
+        qtyLabel.style.display = 'none';
+        quantityWrapper.appendChild(qtyLabel);
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.id = `qty-${item.id}`;
+        qtyInput.min = '1';
+        qtyInput.value = item.quantity;
+        qtyInput.setAttribute('aria-label', `Quantity for ${item.name}`);
+        quantityWrapper.appendChild(qtyInput);
+        itemDiv.appendChild(quantityWrapper);
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+        const updateBtn = document.createElement('button');
+        updateBtn.type = 'button';
+        updateBtn.textContent = 'Update';
+        updateBtn.setAttribute('aria-label', `Update quantity for ${item.name}`);
+        updateBtn.addEventListener('click', () => {
+          const newQty = parseInt(qtyInput.value, 10);
+          if (isNaN(newQty) || newQty < 1) {
+            showToast('Please enter a valid quantity (1 or more).');
+            qtyInput.value = item.quantity;
+            return;
+          }
+          item.quantity = newQty;
+          renderCart();
+          showToast('Quantity updated.');
+        });
+        actions.appendChild(updateBtn);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = 'Remove';
+        removeBtn.style.marginLeft = '.5rem';
+        removeBtn.setAttribute('aria-label', `Remove ${item.name} from cart`);
+        removeBtn.addEventListener('click', () => {
+          if (confirm(`Are you sure you want to remove "${item.name}" from your cart?`)) {
+            const index = sampleCart.findIndex(p => p.id === item.id);
+            if (index > -1) sampleCart.splice(index, 1);
+            renderCart();
+            showToast('Item removed.');
+          }
+        });
+        actions.appendChild(removeBtn);
+        itemDiv.appendChild(actions);
+
+        cartItemsContainer.appendChild(itemDiv);
+      });
+    }
+
+    function init() {
+      renderCart();
+      yearSpan.textContent = new Date().getFullYear();
+    }
+
+    init();
+  </script>
+</body>
+</html>
